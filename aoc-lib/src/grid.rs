@@ -1,205 +1,296 @@
-use std::ops::Index;
+//! 2D points, directions and grids. `y` grows downward, as in puzzle input.
 
-/// Direction enum for cardinal directions
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Direction {
-    North,
-    South,
-    East,
-    West,
+use std::fmt;
+use std::ops::{Add, AddAssign, Index, IndexMut, Mul, Neg, Sub, SubAssign};
+
+/// A position or offset on a 2D grid.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
+pub struct Point {
+    pub x: i64,
+    pub y: i64,
 }
 
-/// Cardinal directions array
-pub const CARDINAL: [Direction; 4] = [
-    Direction::North,
-    Direction::South,
-    Direction::East,
-    Direction::West,
-];
+impl Point {
+    pub const ORIGIN: Point = Point::new(0, 0);
 
-/// Diagonal direction offsets (dx, dy)
-pub const DIAGONAL: [(isize, isize); 4] = [(-1, -1), (-1, 1), (1, -1), (1, 1)];
+    pub const fn new(x: i64, y: i64) -> Self {
+        Point { x, y }
+    }
 
-/// All 8 directions (cardinal + diagonal)
-pub const ALL_8: [(isize, isize); 8] = [
-    (0, -1),  // North
-    (0, 1),   // South
-    (1, 0),   // East
-    (-1, 0),  // West
-    (-1, -1), // NW
-    (-1, 1),  // SW
-    (1, -1),  // NE
-    (1, 1),   // SE
-];
+    pub fn manhattan(self, other: Point) -> i64 {
+        (self.x - other.x).abs() + (self.y - other.y).abs()
+    }
 
-impl Direction {
-    /// Returns the (dx, dy) offset for this direction
-    pub fn offset(&self) -> (isize, isize) {
+    /// The four orthogonal neighbours, clockwise from up.
+    pub fn neighbors4(self) -> [Point; 4] {
+        Dir::ALL.map(|dir| self + dir)
+    }
+
+    /// All eight neighbours, including diagonals.
+    pub fn neighbors8(self) -> [Point; 8] {
+        let Point { x, y } = self;
+        [
+            (x - 1, y - 1),
+            (x, y - 1),
+            (x + 1, y - 1),
+            (x - 1, y),
+            (x + 1, y),
+            (x - 1, y + 1),
+            (x, y + 1),
+            (x + 1, y + 1),
+        ]
+        .map(|(x, y)| Point::new(x, y))
+    }
+}
+
+impl From<(i64, i64)> for Point {
+    fn from((x, y): (i64, i64)) -> Self {
+        Point::new(x, y)
+    }
+}
+
+impl Add for Point {
+    type Output = Point;
+    fn add(self, rhs: Point) -> Point {
+        Point::new(self.x + rhs.x, self.y + rhs.y)
+    }
+}
+
+impl Sub for Point {
+    type Output = Point;
+    fn sub(self, rhs: Point) -> Point {
+        Point::new(self.x - rhs.x, self.y - rhs.y)
+    }
+}
+
+impl Mul<i64> for Point {
+    type Output = Point;
+    fn mul(self, rhs: i64) -> Point {
+        Point::new(self.x * rhs, self.y * rhs)
+    }
+}
+
+impl Neg for Point {
+    type Output = Point;
+    fn neg(self) -> Point {
+        Point::new(-self.x, -self.y)
+    }
+}
+
+impl AddAssign for Point {
+    fn add_assign(&mut self, rhs: Point) {
+        *self = *self + rhs;
+    }
+}
+
+impl SubAssign for Point {
+    fn sub_assign(&mut self, rhs: Point) {
+        *self = *self - rhs;
+    }
+}
+
+impl Add<Dir> for Point {
+    type Output = Point;
+    fn add(self, rhs: Dir) -> Point {
+        self + rhs.delta()
+    }
+}
+
+impl AddAssign<Dir> for Point {
+    fn add_assign(&mut self, rhs: Dir) {
+        *self = *self + rhs;
+    }
+}
+
+/// One of the four orthogonal directions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Dir {
+    Up,
+    Right,
+    Down,
+    Left,
+}
+
+impl Dir {
+    /// All directions, clockwise from up.
+    pub const ALL: [Dir; 4] = [Dir::Up, Dir::Right, Dir::Down, Dir::Left];
+
+    /// The one-step offset, with up as `y - 1`.
+    pub const fn delta(self) -> Point {
         match self {
-            Direction::North => (0, -1),
-            Direction::South => (0, 1),
-            Direction::East => (1, 0),
-            Direction::West => (-1, 0),
+            Dir::Up => Point::new(0, -1),
+            Dir::Right => Point::new(1, 0),
+            Dir::Down => Point::new(0, 1),
+            Dir::Left => Point::new(-1, 0),
+        }
+    }
+
+    pub const fn turn_right(self) -> Dir {
+        match self {
+            Dir::Up => Dir::Right,
+            Dir::Right => Dir::Down,
+            Dir::Down => Dir::Left,
+            Dir::Left => Dir::Up,
+        }
+    }
+
+    pub const fn turn_left(self) -> Dir {
+        self.turn_right().turn_right().turn_right()
+    }
+
+    pub const fn opposite(self) -> Dir {
+        self.turn_right().turn_right()
+    }
+
+    /// Reads `^ > v <`, `U R D L` or `N E S W`.
+    pub fn from_char(c: char) -> Option<Dir> {
+        match c {
+            '^' | 'U' | 'N' => Some(Dir::Up),
+            '>' | 'R' | 'E' => Some(Dir::Right),
+            'v' | 'D' | 'S' => Some(Dir::Down),
+            '<' | 'L' | 'W' => Some(Dir::Left),
+            _ => None,
         }
     }
 }
 
-/// A 2D grid structure
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A rectangular grid indexed by [`Point`]. `grid[p]` panics outside the grid; `grid.get(p)` does not.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Grid<T> {
-    data: Vec<T>,
+    cells: Vec<T>,
     width: usize,
     height: usize,
 }
 
 impl<T> Grid<T> {
-    /// Creates a new grid filled with default values
-    pub fn new(width: usize, height: usize, default: T) -> Self
+    /// A `width` by `height` grid with every cell set to `fill`.
+    pub fn new(width: usize, height: usize, fill: T) -> Self
     where
         T: Clone,
     {
         Grid {
-            data: vec![default; width * height],
+            cells: vec![fill; width * height],
             width,
             height,
         }
     }
 
-    /// Creates a grid from a flat vector
-    pub fn from_vec(data: Vec<T>, width: usize) -> Self {
-        let height = data.len() / width;
-        assert_eq!(
-            data.len(),
-            width * height,
-            "Data length must be width * height"
-        );
+    /// Parses puzzle input, converting each character with `f`. Blank lines are skipped.
+    /// Panics when the rows have different lengths.
+    pub fn parse(input: &str, f: impl Fn(char) -> T) -> Self {
+        let rows: Vec<&str> = input.lines().filter(|row| !row.is_empty()).collect();
+        let width = rows.first().map_or(0, |row| row.chars().count());
+        let mut cells = Vec::with_capacity(width * rows.len());
+        for (y, row) in rows.iter().enumerate() {
+            let len = row.chars().count();
+            assert_eq!(len, width, "row {y} has {len} cells but row 0 has {width}");
+            cells.extend(row.chars().map(&f));
+        }
         Grid {
-            data,
+            cells,
             width,
-            height,
+            height: rows.len(),
         }
     }
 
-    /// Parses a grid from puzzle input, converting each character with `f`.
-    /// Blank lines are ignored.
-    pub fn parse<F>(input: &str, f: F) -> Self
-    where
-        F: Fn(char) -> T,
-    {
-        let lines: Vec<&str> = input.lines().filter(|line| !line.is_empty()).collect();
-        let width = lines.first().map_or(0, |line| line.chars().count());
-        let data = lines.iter().flat_map(|line| line.chars()).map(f).collect();
-        Grid {
-            data,
-            width,
-            height: lines.len(),
-        }
-    }
-
-    /// Gets a reference to the value at (x, y) if in bounds
-    pub fn get(&self, x: usize, y: usize) -> Option<&T> {
-        if x < self.width && y < self.height {
-            Some(&self.data[y * self.width + x])
-        } else {
-            None
-        }
-    }
-
-    /// Gets a mutable reference to the value at (x, y) if in bounds
-    pub fn get_mut(&mut self, x: usize, y: usize) -> Option<&mut T> {
-        if x < self.width && y < self.height {
-            Some(&mut self.data[y * self.width + x])
-        } else {
-            None
-        }
-    }
-
-    /// Checks if coordinates are within bounds
-    pub fn contains(&self, x: usize, y: usize) -> bool {
-        x < self.width && y < self.height
-    }
-
-    /// Returns the width of the grid
     pub fn width(&self) -> usize {
         self.width
     }
 
-    /// Returns the height of the grid
     pub fn height(&self) -> usize {
         self.height
     }
 
-    /// Returns an iterator over all cells with their coordinates
-    pub fn iter(&self) -> impl Iterator<Item = (usize, usize, &T)> {
-        self.data.iter().enumerate().map(move |(i, v)| {
-            let x = i % self.width;
-            let y = i / self.width;
-            (x, y, v)
-        })
+    pub fn contains(&self, p: Point) -> bool {
+        (0..self.width as i64).contains(&p.x) && (0..self.height as i64).contains(&p.y)
     }
 
-    /// Returns the 4 cardinal neighbors of (x, y)
-    pub fn neighbors4(&self, x: usize, y: usize) -> impl Iterator<Item = (usize, usize, &T)> {
-        let mut neighbors = Vec::new();
-
-        for dir in &CARDINAL {
-            if let Some((nx, ny, val)) = self.neighbor(x, y, *dir) {
-                neighbors.push((nx, ny, val));
-            }
-        }
-
-        neighbors.into_iter()
+    pub fn get(&self, p: Point) -> Option<&T> {
+        self.contains(p).then(|| &self.cells[self.offset(p)])
     }
 
-    /// Returns all 8 neighbors (cardinal + diagonal) of (x, y)
-    pub fn neighbors8(&self, x: usize, y: usize) -> impl Iterator<Item = (usize, usize, &T)> {
-        let mut neighbors = Vec::new();
-
-        for (dx, dy) in &ALL_8 {
-            let nx = x as isize + dx;
-            let ny = y as isize + dy;
-
-            if nx >= 0 && ny >= 0 {
-                let nx = nx as usize;
-                let ny = ny as usize;
-                if let Some(val) = self.get(nx, ny) {
-                    neighbors.push((nx, ny, val));
-                }
-            }
+    pub fn get_mut(&mut self, p: Point) -> Option<&mut T> {
+        if !self.contains(p) {
+            return None;
         }
-
-        neighbors.into_iter()
+        let offset = self.offset(p);
+        Some(&mut self.cells[offset])
     }
 
-    /// Returns the neighbor in a specific direction
-    pub fn neighbor(&self, x: usize, y: usize, dir: Direction) -> Option<(usize, usize, &T)> {
-        let (dx, dy) = dir.offset();
-        let nx = x as isize + dx;
-        let ny = y as isize + dy;
+    /// Every point in the grid, row by row.
+    pub fn points(&self) -> impl Iterator<Item = Point> + use<T> {
+        let (width, height) = (self.width as i64, self.height as i64);
+        (0..height).flat_map(move |y| (0..width).map(move |x| Point::new(x, y)))
+    }
 
-        if nx >= 0 && ny >= 0 {
-            let nx = nx as usize;
-            let ny = ny as usize;
-            self.get(nx, ny).map(|v| (nx, ny, v))
-        } else {
-            None
+    /// Every cell with its point, row by row.
+    pub fn iter(&self) -> impl Iterator<Item = (Point, &T)> {
+        self.points().zip(&self.cells)
+    }
+
+    /// The first point holding `value`, row by row.
+    pub fn find(&self, value: &T) -> Option<Point>
+    where
+        T: PartialEq,
+    {
+        self.iter().find(|(_, cell)| *cell == value).map(|(p, _)| p)
+    }
+
+    /// The orthogonal neighbours of `p` that are inside the grid.
+    pub fn neighbors4(&self, p: Point) -> impl Iterator<Item = Point> + '_ {
+        p.neighbors4().into_iter().filter(|&n| self.contains(n))
+    }
+
+    /// The neighbours of `p`, including diagonals, that are inside the grid.
+    pub fn neighbors8(&self, p: Point) -> impl Iterator<Item = Point> + '_ {
+        p.neighbors8().into_iter().filter(|&n| self.contains(n))
+    }
+
+    /// A grid of the same size with `f` applied to every cell.
+    pub fn map<U>(&self, f: impl FnMut(&T) -> U) -> Grid<U> {
+        Grid {
+            cells: self.cells.iter().map(f).collect(),
+            width: self.width,
+            height: self.height,
         }
+    }
+
+    fn offset(&self, p: Point) -> usize {
+        p.y as usize * self.width + p.x as usize
     }
 }
 
 impl Grid<char> {
-    /// Parses a character grid from puzzle input
-    pub fn parse_chars(input: &str) -> Grid<char> {
+    /// Parses puzzle input into a grid of its characters.
+    pub fn chars(input: &str) -> Self {
         Grid::parse(input, |c| c)
     }
 }
 
-impl<T> Index<(usize, usize)> for Grid<T> {
+impl<T> Index<Point> for Grid<T> {
     type Output = T;
+    fn index(&self, p: Point) -> &T {
+        self.get(p).unwrap_or_else(|| panic!("{p:?} is outside the {}x{} grid", self.width, self.height))
+    }
+}
 
-    fn index(&self, (x, y): (usize, usize)) -> &Self::Output {
-        assert!(x < self.width && y < self.height, "Index out of bounds");
-        &self.data[y * self.width + x]
+impl<T> IndexMut<Point> for Grid<T> {
+    fn index_mut(&mut self, p: Point) -> &mut T {
+        let (width, height) = (self.width, self.height);
+        self.get_mut(p).unwrap_or_else(|| panic!("{p:?} is outside the {width}x{height} grid"))
+    }
+}
+
+/// Prints the grid row by row, for debugging.
+impl<T: fmt::Display> fmt::Display for Grid<T> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        for row in self.cells.chunks(self.width.max(1)) {
+            for cell in row {
+                write!(f, "{cell}")?;
+            }
+            writeln!(f)?;
+        }
+        Ok(())
     }
 }
 
@@ -207,112 +298,53 @@ impl<T> Index<(usize, usize)> for Grid<T> {
 mod tests {
     use super::*;
 
+    const MAZE: &str = "#S.\n..#\n#.E\n";
+
     #[test]
-    fn test_grid_new() {
-        let grid = Grid::new(3, 2, 0);
-        assert_eq!(grid.width(), 3);
-        assert_eq!(grid.height(), 2);
-        assert_eq!(grid.get(0, 0), Some(&0));
-        assert_eq!(grid.get(2, 1), Some(&0));
+    fn parses_and_indexes_by_point() {
+        let grid = Grid::chars(MAZE);
+        assert_eq!((grid.width(), grid.height()), (3, 3));
+        assert_eq!(grid[Point::new(1, 0)], 'S');
+        assert_eq!(grid.find(&'E'), Some(Point::new(2, 2)));
+        assert_eq!(grid.get(Point::new(-1, 0)), None);
+        assert_eq!(grid.get(Point::new(3, 0)), None);
+        assert_eq!(grid.to_string(), MAZE);
     }
 
     #[test]
-    fn test_grid_from_vec() {
-        let data = vec![1, 2, 3, 4, 5, 6];
-        let grid = Grid::from_vec(data, 3);
-        assert_eq!(grid.width(), 3);
-        assert_eq!(grid.height(), 2);
-        assert_eq!(grid.get(0, 0), Some(&1));
-        assert_eq!(grid.get(2, 1), Some(&6));
+    #[should_panic(expected = "row 1 has 2 cells")]
+    fn parse_rejects_ragged_rows() {
+        Grid::chars("abc\nde\n");
     }
 
     #[test]
-    fn test_grid_parse_chars() {
-        let grid = Grid::parse_chars("abc\ndef\n");
-        assert_eq!(grid.width(), 3);
-        assert_eq!(grid.height(), 2);
-        assert_eq!(grid.get(0, 0), Some(&'a'));
-        assert_eq!(grid.get(2, 1), Some(&'f'));
+    fn neighbours_stay_inside_the_grid() {
+        let grid = Grid::chars(MAZE);
+        let corner: Vec<_> = grid.neighbors4(Point::ORIGIN).collect();
+        assert_eq!(corner, [Point::new(1, 0), Point::new(0, 1)]);
+        assert_eq!(grid.neighbors8(Point::new(1, 1)).count(), 8);
+        assert_eq!(grid.neighbors8(Point::new(2, 2)).count(), 3);
     }
 
     #[test]
-    fn test_grid_get_out_of_bounds() {
-        let grid = Grid::new(3, 2, 0);
-        assert_eq!(grid.get(3, 0), None);
-        assert_eq!(grid.get(0, 2), None);
+    fn index_mut_writes_the_cell() {
+        let mut grid = Grid::new(2, 2, 0);
+        grid[Point::new(1, 0)] = 7;
+        assert_eq!(grid.to_string(), "07\n00\n");
+        assert_eq!(grid.map(|v| v * 2)[Point::new(1, 0)], 14);
+        assert!(grid.get_mut(Point::new(-1, 0)).is_none());
     }
 
     #[test]
-    fn test_grid_contains() {
-        let grid = Grid::new(3, 2, 0);
-        assert!(grid.contains(0, 0));
-        assert!(grid.contains(2, 1));
-        assert!(!grid.contains(3, 0));
-        assert!(!grid.contains(0, 2));
-    }
-
-    #[test]
-    fn test_grid_index() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4], 2);
-        assert_eq!(grid[(0, 0)], 1);
-        assert_eq!(grid[(1, 1)], 4);
-    }
-
-    #[test]
-    fn test_grid_neighbors4() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4, 5, 6, 7, 8, 9], 3);
-        let neighbors: Vec<_> = grid.neighbors4(1, 1).collect();
-        assert_eq!(neighbors.len(), 4);
-        // Should have neighbors: (1, 0)=2, (1, 2)=8, (2, 1)=6, (0, 1)=4
-        let values: Vec<_> = neighbors.iter().map(|(_, _, v)| **v).collect();
-        assert!(values.contains(&2));
-        assert!(values.contains(&8));
-        assert!(values.contains(&6));
-        assert!(values.contains(&4));
-    }
-
-    #[test]
-    fn test_grid_neighbors4_corner() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4], 2);
-        let neighbors: Vec<_> = grid.neighbors4(0, 0).collect();
-        assert_eq!(neighbors.len(), 2); // Only right and down
-    }
-
-    #[test]
-    fn test_grid_neighbors8() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4, 5, 6, 7, 8, 9], 3);
-        let neighbors: Vec<_> = grid.neighbors8(1, 1).collect();
-        assert_eq!(neighbors.len(), 8); // All 8 neighbors
-    }
-
-    #[test]
-    fn test_direction_offset() {
-        assert_eq!(Direction::North.offset(), (0, -1));
-        assert_eq!(Direction::South.offset(), (0, 1));
-        assert_eq!(Direction::East.offset(), (1, 0));
-        assert_eq!(Direction::West.offset(), (-1, 0));
-    }
-
-    #[test]
-    fn test_grid_neighbor() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4, 5, 6, 7, 8, 9], 3);
-        let north = grid.neighbor(1, 1, Direction::North);
-        assert_eq!(north, Some((1, 0, &2)));
-
-        let south = grid.neighbor(1, 1, Direction::South);
-        assert_eq!(south, Some((1, 2, &8)));
-
-        // Edge case: no neighbor
-        let north_edge = grid.neighbor(1, 0, Direction::North);
-        assert_eq!(north_edge, None);
-    }
-
-    #[test]
-    fn test_grid_iter() {
-        let grid = Grid::from_vec(vec![1, 2, 3, 4], 2);
-        let items: Vec<_> = grid.iter().collect();
-        assert_eq!(items.len(), 4);
-        assert_eq!(items[0], (0, 0, &1));
-        assert_eq!(items[3], (1, 1, &4));
+    fn directions_turn_and_move() {
+        assert_eq!(Dir::Up.turn_right(), Dir::Right);
+        assert_eq!(Dir::Up.turn_left(), Dir::Left);
+        assert_eq!(Dir::Left.opposite(), Dir::Right);
+        let mut p = Point::ORIGIN;
+        p += Dir::Down;
+        p += Dir::Right;
+        assert_eq!(p, Point::new(1, 1));
+        assert_eq!(Dir::from_char('^'), Some(Dir::Up));
+        assert_eq!(Point::new(1, 2).manhattan(Point::new(-2, 4)), 5);
     }
 }
