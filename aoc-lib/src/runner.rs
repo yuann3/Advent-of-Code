@@ -49,9 +49,16 @@ pub fn run_day<A: Display, B: Display>(
     let input = std::fs::read_to_string(&path)
         .with_context(|| format!("could not read {}; run ./new-day {day}", path.display()))?;
     println!("Day {day}");
-    println!("  Part 1: {}", part1(&input)?);
-    println!("  Part 2: {}", part2(&input)?);
+    print_answer(1, part1(&input)?);
+    print_answer(2, part2(&input)?);
     Ok(())
+}
+
+/// Prints an answer, starting multi-line ones (such as a rendered screen) on their own line.
+fn print_answer(part: u8, answer: impl Display) {
+    let answer = answer.to_string();
+    let sep = if answer.contains('\n') { "\n" } else { " " };
+    println!("  Part {part}:{sep}{answer}");
 }
 
 /// Fails when a specific day was asked for but this year has no such day.
