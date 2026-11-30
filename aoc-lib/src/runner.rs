@@ -1,7 +1,6 @@
 //! Command-line runner for a year's solutions. Use it through [`crate::main!`].
 
 use anyhow::{Context, Result, bail};
-use std::fmt::Display;
 use std::path::Path;
 
 /// Generates a year's `main`: declares each `dayNN` module and runs
@@ -19,7 +18,12 @@ macro_rules! main {
             $(
                 let day: u32 = stringify!($day)["day".len()..].parse()?;
                 if wanted.is_none_or(|w| w == day) {
-                    $crate::runner::run_day(env!("CARGO_MANIFEST_DIR"), day, $day::part1, $day::part2)?;
+                    $crate::runner::run_day(
+                        env!("CARGO_MANIFEST_DIR"),
+                        day,
+                        |input| $day::part1(input).map(|answer| answer.to_string()),
+                        |input| $day::part2(input).map(|answer| answer.to_string()),
+                    )?;
                     ran = true;
                 }
             )+
@@ -39,11 +43,12 @@ pub fn day_arg(arg: Option<String>) -> Result<Option<u32>> {
 }
 
 /// Reads `input/dayNN.in` under `crate_dir` and prints both parts' answers.
-pub fn run_day<A: Display, B: Display>(
+/// The macro passes answers as strings because `-> Result<impl Display>` borrows the input.
+pub fn run_day(
     crate_dir: &str,
     day: u32,
-    part1: impl Fn(&str) -> Result<A>,
-    part2: impl Fn(&str) -> Result<B>,
+    part1: impl Fn(&str) -> Result<String>,
+    part2: impl Fn(&str) -> Result<String>,
 ) -> Result<()> {
     let path = Path::new(crate_dir).join(format!("input/day{day:02}.in"));
     let input = std::fs::read_to_string(&path)
@@ -55,8 +60,7 @@ pub fn run_day<A: Display, B: Display>(
 }
 
 /// Prints an answer, starting multi-line ones (such as a rendered screen) on their own line.
-fn print_answer(part: u8, answer: impl Display) {
-    let answer = answer.to_string();
+fn print_answer(part: u8, answer: String) {
     let sep = if answer.contains('\n') { "\n" } else { " " };
     println!("  Part {part}:{sep}{answer}");
 }
