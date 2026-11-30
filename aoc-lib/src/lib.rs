@@ -5,8 +5,7 @@ pub mod runner;
 pub mod math;
 pub use math::{gcd, lcm};
 
-pub mod parsing;
-pub use parsing::{extract_numbers, extract_ints};
+pub mod parse;
 
 pub mod grid;
 pub use grid::Grid;
