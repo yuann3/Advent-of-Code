@@ -33,13 +33,8 @@ EOF
     echo "Created crate aoc-$year"
 fi
 
-if ! grep -q '^aoc_lib::main!($' "$year/src/main.rs"; then
-    echo "$year/src/main.rs predates aoc_lib::main!, so ./new-day cannot add days to it" >&2
-    exit 1
-fi
-
 src=$year/src/day$dd.rs
-if [[ ! -f $src ]]; then
+if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
     cat >"$src" <<'EOF'
 use anyhow::Result;
 
