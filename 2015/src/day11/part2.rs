@@ -1,10 +1,9 @@
 use anyhow::Result;
 use std::collections::HashSet;
-use std::fs::read_to_string;
 
-pub fn solve() -> Result<String> {
-    let input = read_to_string("input/day11p2.in")?;
-    let mut password: Vec<char> = input.trim().chars().collect();
+pub fn solve(input: &str) -> Result<String> {
+    let first = super::part1(input)?;
+    let mut password: Vec<char> = first.chars().collect();
 
     loop {
         increment_password(&mut password);

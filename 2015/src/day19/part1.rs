@@ -1,9 +1,12 @@
 use std::collections::HashSet;
 use anyhow::Result;
-use aoc_lib::read_lines;
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day19.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines: Vec<String> = input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(String::from)
+        .collect();
 
     let (replacements, molecule) = parse_input(&lines)?;
 

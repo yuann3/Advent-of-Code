@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 use anyhow::{anyhow, Result};
-use aoc_lib::read_lines;
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day16.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
     let mut target: HashMap<String, i32> = HashMap::new();
 
     target.insert("children".to_string(), 3);

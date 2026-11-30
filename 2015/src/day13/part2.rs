@@ -1,9 +1,8 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 use std::collections::{HashMap, HashSet};
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day13.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
 
     let mut happiness = HashMap::new();
     let mut people = HashSet::new();

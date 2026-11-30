@@ -1,8 +1,7 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day18.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
 
     let mut grid: Vec<Vec<bool>> = lines
         .iter()

@@ -1,9 +1,8 @@
 use anyhow::{Context, Result};
-use aoc_lib::read_lines;
 use regex::Regex;
 
-pub fn solve() -> Result<u64> {
-    let lines = read_lines("input/day25.in")?;
+pub fn solve(input: &str) -> Result<u64> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let input_line = lines.first().context("Input file is empty")?;
 
     let re = Regex::new(r"row (\d+), column (\d+)")?;

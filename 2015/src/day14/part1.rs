@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
 #[derive(Debug)]
 struct Reindeer {
@@ -39,8 +38,8 @@ impl Reindeer {
     }
 }
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day14.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
     let race_time = 2503;
 
     let mut max_distance = 0;

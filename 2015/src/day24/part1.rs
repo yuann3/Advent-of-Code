@@ -1,9 +1,12 @@
 use anyhow::Result;
-use aoc_lib::read_one_per_line;
 use std::collections::HashSet;
 
-pub fn solve() -> Result<u64> {
-    let weights: Vec<u32> = read_one_per_line("input/day24.in")?;
+pub fn solve(input: &str) -> Result<u64> {
+    let weights: Vec<u32> = input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.parse())
+        .collect::<Result<_, _>>()?;
     let total_weight: u32 = weights.iter().sum();
 
     if total_weight % 3 != 0 {

@@ -1,8 +1,11 @@
 use anyhow::Result;
-use aoc_lib::read_one_per_line;
 
-pub fn solve() -> Result<i32> {
-    let containers: Vec<i32> = read_one_per_line("input/day17.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let containers: Vec<i32> = input
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.parse())
+        .collect::<Result<_, _>>()?;
     let target = 150;
 
     let mut count = 0;

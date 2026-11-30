@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
 #[derive(Debug)]
 struct Ingredient {
@@ -66,8 +65,8 @@ fn calculate_score(ingredients: &[Ingredient], amounts: &[i32; 4]) -> (i32, i32)
     (score, calorie)
 }
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day15.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
 
     let ingredients: Result<Vec<Ingredient>, _> = lines
         .iter()

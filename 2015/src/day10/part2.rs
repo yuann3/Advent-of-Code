@@ -1,9 +1,8 @@
-use aoc_lib::read_to_char;
 use anyhow::Result;
 
-pub fn solve() -> Result<usize> {
-    let input: Vec<char> = read_to_char("input/day10.in")?
-        .into_iter()
+pub fn solve(input: &str) -> Result<usize> {
+    let input: Vec<char> = input
+        .chars()
         .filter(|c| c.is_digit(10))
         .collect();
     println!("Starting input: {}", input.iter().collect::<String>());

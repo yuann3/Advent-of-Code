@@ -170,9 +170,17 @@ impl GameState {
     }
 }
 
-pub fn solve() -> Result<i32> {
-    let boss_hp = 51;
-    let boss_damage = 9;
+pub fn solve(input: &str) -> Result<i32> {
+    let mut stats = Vec::new();
+    for line in input.lines().filter(|l| !l.trim().is_empty()) {
+        let (_, value) = line
+            .split_once(':')
+            .ok_or_else(|| anyhow::anyhow!("Invalid line: {}", line))?;
+        stats.push(value.trim().parse::<i32>()?);
+    }
+    let [boss_hp, boss_damage] = stats[..] else {
+        return Err(anyhow::anyhow!("Expected boss hit points and damage"));
+    };
 
     find_min_mana_to_win(boss_hp, boss_damage)
 }

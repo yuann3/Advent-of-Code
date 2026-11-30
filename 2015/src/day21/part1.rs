@@ -1,11 +1,10 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
-pub fn solve() -> Result<u32> {
+pub fn solve(input: &str) -> Result<u32> {
     // Hit Points: XX
     // Damage:     YY
     // Armor:      ZZ
-    let lines = read_lines("input/day21.in")?;
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let mut iter = lines.iter();
     let boss_hp: u32 = iter
         .next()
