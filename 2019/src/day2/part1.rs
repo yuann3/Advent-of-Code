@@ -1,8 +1,8 @@
+use anyhow::Result;
 use aoc_lib::read_single_line;
-use std::{usize};
 
 pub fn solve() -> Result<i32> {
-    let input: Vec<i32> = read_single_line("input/day2.txt", ",").unwrap();
+    let input: Vec<i32> = read_single_line("input/day2.txt", ",")?;
 
     let mut program = input.clone();
 
