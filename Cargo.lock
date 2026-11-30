@@ -34,7 +34,6 @@ dependencies = [
  "anyhow",
  "aoc-lib",
  "md5",
- "regex",
 ]
 
 [[package]]

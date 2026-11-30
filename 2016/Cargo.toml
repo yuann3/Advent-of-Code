@@ -7,4 +7,3 @@ edition.workspace = true
 aoc-lib.workspace = true
 anyhow.workspace = true
 md5.workspace = true
-regex.workspace = true
