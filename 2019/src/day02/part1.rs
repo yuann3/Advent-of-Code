@@ -1,8 +1,13 @@
-use anyhow::Result;
-use aoc_lib::read_single_line;
+use anyhow::{Context, Result};
 
-pub fn solve() -> Result<i32> {
-    let input: Vec<i32> = read_single_line("input/day2.txt", ",")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<i32> = input
+        .lines()
+        .next()
+        .context("input is empty")?
+        .split(',')
+        .map(|part| part.trim().parse::<i32>())
+        .collect::<Result<_, _>>()?;
 
     let mut program = input.clone();
 
