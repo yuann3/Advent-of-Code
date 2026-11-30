@@ -3,9 +3,6 @@ use std::fs::read_to_string;
 use std::path::Path;
 use std::str::FromStr;
 
-pub mod benchmark;
-pub use benchmark::*;
-
 pub mod math;
 pub use math::{gcd, lcm};
 
