@@ -1,6 +1,6 @@
 use anyhow::Result;
 use aoc_lib::read_lines_keep_empty;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 struct Point {

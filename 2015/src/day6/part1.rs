@@ -1,6 +1,6 @@
 use aoc_lib::read_lines;
 use anyhow::{anyhow, Result};
-use std::{collections::HashMap, usize};
+use std::collections::HashMap;
 
 enum Instruction {
     TurnOn,

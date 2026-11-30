@@ -1,9 +1,6 @@
 use aoc_lib::read_lines;
 use anyhow::Result;
-use std::{
-    collections::{HashMap, HashSet},
-    usize,
-};
+use std::collections::{HashMap, HashSet};
 
 pub fn solve() -> Result<usize> {
     let inputs = read_lines("input/day9.in")?;

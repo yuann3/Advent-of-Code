@@ -1,6 +1,5 @@
 use aoc_lib::read_lines;
 use anyhow::Result;
-use std::{usize};
 
 pub fn solve() -> Result<usize> {
     let input = read_lines("input/day8p1.txt")?;

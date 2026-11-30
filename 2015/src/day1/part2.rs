@@ -1,6 +1,5 @@
 use aoc_lib::read_to_char;
 use anyhow::Result;
-use std::{usize};
 
 pub fn solve() -> Result<usize> {
     let input = read_to_char("input/day1p1.txt")?;
