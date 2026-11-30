@@ -42,7 +42,7 @@ fn run_day(day: &str) -> Result<()> {
         "3" => {
             println!("Day 3:");
             println!("Part 1: {}", day3::part1::solve()?);
-            println!("Part 3: {}", day3::part2::solve()?);
+            println!("Part 2: {}", day3::part2::solve()?);
         }
         "4" => {
             println!("Day 4:");
