@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Sets up an Advent of Code day: ./new-day <day> [year]
 #
-# Creates <year>/src/dayNN.rs from a template, registers it in
-# <year>/src/main.rs, creates the year's crate if needed, and downloads the
-# input and puzzle text with aoc-cli (cargo install aoc-cli) when available.
-# Safe to rerun: existing files are left alone.
+# Downloads the input and puzzle text with aoc-cli (cargo install aoc-cli) when
+# available, creates the year's crate if needed, writes a starter
+# <year>/src/dayNN.rs with the puzzle's first example filled in, and registers
+# it in <year>/src/main.rs. Safe to rerun: existing files are left alone.
 set -euo pipefail
 
 if [[ $# -lt 1 || $# -gt 2 || ! $1 =~ ^[0-9]+$ ]]; then
@@ -27,59 +27,76 @@ edition.workspace = true
 
 [dependencies]
 aoc-lib.workspace = true
-anyhow.workspace = true
 EOF
     printf 'aoc_lib::main!(\n);\n' >"$year/src/main.rs"
     echo "Created crate aoc-$year"
 fi
 
+input=$year/input/day$dd.in
+puzzle=$year/puzzles/day$dd.md
+if [[ ! -f $input ]]; then
+    mkdir -p "$year/input" "$year/puzzles"
+    if command -v aoc >/dev/null; then
+        aoc download --year "$year" --day "$day" --input-file "$input" --puzzle-file "$puzzle" ||
+            echo "Download failed; rerun ./new-day $day $year once the puzzle unlocks" >&2
+    else
+        echo "Install aoc-cli (cargo install aoc-cli) to download $input, or paste it there yourself" >&2
+    fi
+fi
+
 src=$year/src/day$dd.rs
 if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
-    cat >"$src" <<'EOF'
-use anyhow::Result;
+    # The puzzle's first code block, without trailing blank lines, is almost always the example.
+    example=""
+    if [[ -f $puzzle ]]; then
+        example=$(awk '/^```/ { n++; next }
+            n == 1 { if ($0 == "") blank++; else { for (; blank > 0; blank--) print ""; print } }' "$puzzle")
+        [[ -n $example ]] && example+=$'\n'
+    fi
+    {
+        cat <<'EOF'
+use aoc_lib::prelude::*;
 
-pub fn part1(input: &str) -> Result<u64> {
-    todo!()
+fn parse(input: &str) -> Vec<&str> {
+    input.lines().collect()
 }
 
-pub fn part2(input: &str) -> Result<u64> {
-    todo!()
+pub fn part1(input: &str) -> Result<impl Display> {
+    let lines = parse(input);
+    Ok(lines.len())
+}
+
+pub fn part2(input: &str) -> Result<impl Display> {
+    let lines = parse(input);
+    Ok(lines.len())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE: &str = "\
-";
+EOF
+        printf '    const EXAMPLE: &str = r#"%s"#;\n' "$example"
+        cat <<'EOF'
 
     #[test]
-    fn part1_example() {
-        assert_eq!(part1(EXAMPLE).unwrap(), 0);
+    fn part1_example() -> Result<()> {
+        assert_eq!(part1(EXAMPLE)?.to_string(), "");
+        Ok(())
     }
 
     #[test]
-    fn part2_example() {
-        assert_eq!(part2(EXAMPLE).unwrap(), 0);
+    fn part2_example() -> Result<()> {
+        assert_eq!(part2(EXAMPLE)?.to_string(), "");
+        Ok(())
     }
 }
 EOF
+    } >"$src"
     # Register the day as the last entry of the aoc_lib::main! list.
     awk -v day="    day$dd," '/^\);/ { print day } { print }' "$year/src/main.rs" >"$year/src/main.rs.tmp"
     mv "$year/src/main.rs.tmp" "$year/src/main.rs"
     echo "Created $src"
-fi
-
-input=$year/input/day$dd.in
-if [[ ! -f $input ]]; then
-    mkdir -p "$year/input" "$year/puzzles"
-    if command -v aoc >/dev/null; then
-        aoc download --year "$year" --day "$day" \
-            --input-file "$input" --puzzle-file "$year/puzzles/day$dd.md" ||
-            echo "Download failed; rerun ./new-day $day $year once the puzzle unlocks" >&2
-    else
-        echo "Install aoc-cli (cargo install aoc-cli) to download $input, or paste it there yourself" >&2
-    fi
 fi
 
 cat <<EOF
