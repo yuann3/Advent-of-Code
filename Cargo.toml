@@ -11,6 +11,7 @@ edition = "2024"
 [workspace.dependencies]
 aoc-lib = { path = "aoc-lib" }
 anyhow = "1"
+itertools = "0.14"
 md-5 = "0.10"
 md5 = "0.8"
 num-traits = "0.2"
