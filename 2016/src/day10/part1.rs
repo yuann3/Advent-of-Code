@@ -1,5 +1,4 @@
 use anyhow::{Context, Result};
-use aoc_lib::read_lines;
 use std::collections::{HashMap, VecDeque};
 
 #[derive(Clone, Copy)]
@@ -8,8 +7,8 @@ enum Dest {
     Output(u32),
 }
 
-pub fn solve() -> Result<u32> {
-    let lines = read_lines("input/day10.in")?;
+pub fn solve(input: &str) -> Result<u32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
 
     let mut instructions: HashMap<u32, (Dest, Dest)> = HashMap::new();
     let mut initials: Vec<(u32, u32)> = Vec::new();

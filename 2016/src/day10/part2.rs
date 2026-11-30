@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 use std::collections::{HashMap, VecDeque};
 
 #[derive(Clone, Copy, Debug)]
@@ -13,8 +12,8 @@ struct BotInstr {
     high: Dest,
 }
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day10.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
 
     let mut instructions: HashMap<usize, BotInstr> = HashMap::new();
     let mut initial: Vec<(u32, usize)> = Vec::new();

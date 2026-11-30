@@ -1,5 +1,4 @@
 use anyhow::{anyhow, Result};
-use aoc_lib::read_lines;
 use std::collections::HashMap;
 use std::collections::{HashSet, VecDeque};
 
@@ -54,12 +53,12 @@ fn valid_floor(pos: &[(u8, u8)], f: u8) -> bool {
     gens == 0 || unprotected == 0
 }
 
-pub fn solve() -> Result<i32> {
-    let lines = read_lines("input/day11.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let lines = input.lines().filter(|l| !l.trim().is_empty());
 
     let mut element_to_pos: HashMap<String, (Option<u8>, Option<u8>)> = HashMap::new();
 
-    for (i, line) in lines.iter().enumerate() {
+    for (i, line) in lines.enumerate() {
         let floor = i as u8;
         let content = line.split(" contains ").nth(1).unwrap_or("");
         let items_str = content.replace("and ", ", ").replace(".", "");
