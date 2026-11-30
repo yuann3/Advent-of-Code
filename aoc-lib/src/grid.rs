@@ -80,33 +80,19 @@ impl<T> Grid<T> {
         }
     }
 
-    /// Parses a grid from string lines using a converter function
-    pub fn parse<F>(lines: &[String], f: F) -> Self
+    /// Parses a grid from puzzle input, converting each character with `f`.
+    /// Blank lines are ignored.
+    pub fn parse<F>(input: &str, f: F) -> Self
     where
         F: Fn(char) -> T,
     {
-        if lines.is_empty() {
-            return Grid {
-                data: vec![],
-                width: 0,
-                height: 0,
-            };
-        }
-
-        let height = lines.len();
-        let width = lines[0].len();
-        let mut data = Vec::with_capacity(width * height);
-
-        for line in lines {
-            for ch in line.chars() {
-                data.push(f(ch));
-            }
-        }
-
+        let lines: Vec<&str> = input.lines().filter(|line| !line.is_empty()).collect();
+        let width = lines.first().map_or(0, |line| line.chars().count());
+        let data = lines.iter().flat_map(|line| line.chars()).map(f).collect();
         Grid {
             data,
             width,
-            height,
+            height: lines.len(),
         }
     }
 
@@ -202,9 +188,9 @@ impl<T> Grid<T> {
 }
 
 impl Grid<char> {
-    /// Parses a character grid
-    pub fn parse_chars(lines: &[String]) -> Grid<char> {
-        Grid::parse(lines, |c| c)
+    /// Parses a character grid from puzzle input
+    pub fn parse_chars(input: &str) -> Grid<char> {
+        Grid::parse(input, |c| c)
     }
 }
 
@@ -242,8 +228,7 @@ mod tests {
 
     #[test]
     fn test_grid_parse_chars() {
-        let lines = vec!["abc".to_string(), "def".to_string()];
-        let grid = Grid::parse_chars(&lines);
+        let grid = Grid::parse_chars("abc\ndef\n");
         assert_eq!(grid.width(), 3);
         assert_eq!(grid.height(), 2);
         assert_eq!(grid.get(0, 0), Some(&'a'));
