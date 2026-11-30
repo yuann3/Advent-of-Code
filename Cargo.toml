@@ -1,5 +1,7 @@
 [workspace]
-members = ["aoc-lib", "2015", "2016", "2019", "2024", "2025"]
+members = ["aoc-lib", "20[0-9][0-9]"]
+# Every year folder is a crate, except 2023, which holds Go solutions.
+exclude = ["2023"]
 resolver = "3"
 
 [workspace.package]
