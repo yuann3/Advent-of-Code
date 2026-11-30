@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
 fn min_presses(line: &str) -> u32 {
     let target: u64 = line
@@ -33,8 +32,8 @@ fn min_presses(line: &str) -> u32 {
         .unwrap()
 }
 
-pub fn solve() -> Result<u64> {
-    let lines = read_lines("input/day10.in")?;
+pub fn solve(input: &str) -> Result<u64> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let total: u32 = lines.iter().map(|l| min_presses(l)).sum();
     Ok(total as u64)
 }

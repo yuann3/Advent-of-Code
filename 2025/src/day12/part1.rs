@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines_keep_empty;
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -28,8 +27,8 @@ struct Query {
     counts: Vec<usize>,
 }
 
-pub fn solve() -> Result<usize> {
-    let lines = read_lines_keep_empty("input/day12.in")?;
+pub fn solve(input: &str) -> Result<usize> {
+    let lines: Vec<&str> = input.lines().collect();
     let (shapes, queries) = parse_input(&lines);
 
     let mut success_count = 0;
@@ -42,7 +41,7 @@ pub fn solve() -> Result<usize> {
     Ok(success_count)
 }
 
-fn parse_input(lines: &[String]) -> (Vec<Shape>, Vec<Query>) {
+fn parse_input(lines: &[&str]) -> (Vec<Shape>, Vec<Query>) {
     let mut shapes = Vec::new();
     let mut queries = Vec::new();
 

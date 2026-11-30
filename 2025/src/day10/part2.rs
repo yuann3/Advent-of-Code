@@ -1,5 +1,4 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 
 fn parse_line(line: &str) -> (Vec<Vec<usize>>, Vec<i64>) {
     let buttons: Vec<Vec<usize>> = line
@@ -117,7 +116,7 @@ fn min_presses(line: &str) -> i64 {
     best
 }
 
-pub fn solve() -> Result<u64> {
-    let lines = read_lines("input/day10.in")?;
+pub fn solve(input: &str) -> Result<u64> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     Ok(lines.iter().map(|l| min_presses(l)).sum::<i64>() as u64)
 }

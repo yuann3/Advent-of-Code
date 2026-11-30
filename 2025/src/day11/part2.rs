@@ -1,9 +1,8 @@
 use anyhow::Result;
-use aoc_lib::read_lines;
 use std::collections::HashMap;
 
-pub fn solve() -> Result<u64> {
-    let lines = read_lines("input/day11.in")?;
+pub fn solve(input: &str) -> Result<u64> {
+    let lines: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
 
     let mut graph: HashMap<&str, Vec<&str>> = HashMap::new();
 
