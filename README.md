@@ -1,9 +1,3 @@
-# Advent of Code
-
-Rust solutions, one crate per year (`aoc-2015` ... `aoc-2026`), sharing helpers from `aoc-lib`. 2023 is in Go.
-
-## Daily workflow
-
 ```sh
 ./new-day 1             # this year's day 1; ./new-day 1 2027 for another year
 cargo test -p aoc-2026 day01
@@ -38,7 +32,3 @@ bfs(start, |&p| grid.neighbors4(p).filter(|&n| grid[n] != '#').collect::<Vec<_>>
 - `pathfinding`: `bfs`, `bfs_all_reachable`, `dijkstra`, `astar`, `dfs_visit_all`
 - `math`: `gcd`, `lcm`, `mod_pow`, `mod_inv`, primes, `binomial`
 - `runner`: the `aoc_lib::main!` macro behind each year's `main.rs`
-
-## Older years
-
-Every year uses the same layout, so `./new-day 12 2016` continues an old year. Days written before 2026 are folders (`dayNN/part1.rs`, `dayNN/part2.rs`, each with `solve(input: &str)`) instead of single files; the runner treats both the same.
