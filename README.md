@@ -10,7 +10,7 @@ cargo test -p aoc-2026 day01
 cargo run -p aoc-2026 --release -- 1
 ```
 
-`./new-day` creates `2026/src/day01.rs`, adds `day01` to `2026/src/main.rs`, and downloads `input/day01.in` and `puzzles/day01.md` with [aoc-cli](https://github.com/scarvalhojr/aoc-cli) (`cargo install aoc-cli`, session cookie in `~/.adventofcode.session`). Rerun it after the puzzle unlocks if the download failed.
+`./new-day` creates `2026/src/day01.rs` (and the `2026` crate on first use), adds `day01` to `2026/src/main.rs`, and downloads `input/day01.in` and `puzzles/day01.md` with [aoc-cli](https://github.com/scarvalhojr/aoc-cli) (`cargo install aoc-cli`, session cookie in `~/.adventofcode.session`). Rerun it after the puzzle unlocks if the download failed.
 
 Each day exposes `part1(input: &str)` and `part2(input: &str)`. Paste the puzzle's example into `EXAMPLE` and its answers into the tests. `cargo run -p aoc-2026` with no day runs every day.
 
@@ -24,4 +24,4 @@ Each day exposes `part1(input: &str)` and `part2(input: &str)`. Paste the puzzle
 
 ## Older years
 
-2015 to 2025 predate this layout: each day is `dayN/{part1,part2}.rs` with a `solve()` that reads its input from a path relative to the year folder, so run them from there, for example `cd 2025 && cargo run --release -- day4`.
+Every year uses the same layout, so `./new-day 12 2016` continues an old year. Days written before 2026 are folders (`dayNN/part1.rs`, `dayNN/part2.rs`, each with `solve(input: &str)`) instead of single files; the runner treats both the same.
