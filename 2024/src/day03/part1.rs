@@ -1,9 +1,8 @@
-use aoc_lib::read_lines;
 use anyhow::{Context, Result};
 use regex::Regex;
 
-pub fn solve() -> Result<i32> {
-    let input = read_lines("input/day3.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let pattern = Regex::new(r"mul\((\d{1,3}),(\d{1,3})\)")
         .context("Failed to create regex pattern")?;
 

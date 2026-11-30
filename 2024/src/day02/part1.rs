@@ -1,8 +1,7 @@
-use aoc_lib::read_lines;
 use anyhow::{Context, Result};
 
-pub fn solve() -> Result<i32> {
-    let input = read_lines("input/day2.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let mut safe_count = 0;
 
     for (line_num, line) in input.iter().enumerate() {

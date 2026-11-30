@@ -1,4 +1,3 @@
-use aoc_lib::read_lines;
 use anyhow::Result;
 use core::panic;
 use std::collections::HashSet;
@@ -38,8 +37,8 @@ impl Guard {
     }
 }
 
-pub fn solve() -> Result<i32> {
-    let input = read_lines("input/day6.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let (grid, guard) = parse_input(input);
     Ok(results(guard, &grid))
 }
@@ -86,7 +85,7 @@ fn is_in_bounds(position: (usize, usize), grid: &Vec<Vec<char>>) -> bool {
     r < grid.len() && c < grid[0].len()
 }
 
-fn parse_input(lines: Vec<String>) -> (Vec<Vec<char>>, Guard) {
+fn parse_input(lines: Vec<&str>) -> (Vec<Vec<char>>, Guard) {
     let grid: Vec<Vec<char>> = lines.iter().map(|line| line.chars().collect()).collect();
     for (row, line) in grid.iter().enumerate() {
         for (col, &ch) in line.iter().enumerate() {
@@ -107,16 +106,16 @@ fn parse_input(lines: Vec<String>) -> (Vec<Vec<char>>, Guard) {
 #[test]
 fn test_guard_movement() {
     let input = vec![
-        "....#.....".to_string(),
-        ".........#".to_string(),
-        "..........".to_string(),
-        "..#.......".to_string(),
-        ".......#..".to_string(),
-        "..........".to_string(),
-        ".#..^.....".to_string(),
-        "........#.".to_string(),
-        "#.........".to_string(),
-        "......#...".to_string(),
+        "....#.....",
+        ".........#",
+        "..........",
+        "..#.......",
+        ".......#..",
+        "..........",
+        ".#..^.....",
+        "........#.",
+        "#.........",
+        "......#...",
     ];
     let (grid, guard) = parse_input(input);
     // Should match puzzle example => 41

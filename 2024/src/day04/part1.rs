@@ -1,4 +1,3 @@
-use aoc_lib::read_lines;
 use anyhow::Result;
 
 struct Grid {
@@ -8,7 +7,7 @@ struct Grid {
 }
 
 impl Grid {
-    fn new(input: Vec<String>) -> Self {
+    fn new(input: Vec<&str>) -> Self {
         let data: Vec<Vec<char>> = input.iter().map(|line| line.chars().collect()).collect();
         let rows = data.len();
         let cols = data[0].len();
@@ -71,8 +70,8 @@ impl Grid {
     }
 }
 
-pub fn solve() -> Result<i32> {
-    let input = read_lines("input/day4.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
     let grid = Grid::new(input);
     Ok(grid.count_xmas())
 }

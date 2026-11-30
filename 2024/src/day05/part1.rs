@@ -1,4 +1,3 @@
-use aoc_lib::read_lines_keep_empty;
 use anyhow::{anyhow, Context, Result};
 
 struct Rule {
@@ -6,8 +5,8 @@ struct Rule {
     after: i32,
 }
 
-pub fn solve() -> Result<i32> {
-    let input = read_lines_keep_empty("input/day5.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().collect();
 
     // debug
     //for (i, line) in input.iter().take(20).enumerate() {
@@ -51,7 +50,7 @@ fn is_valid_order(update: &[i32], rules: &[Rule]) -> bool {
     true
 }
 
-fn parse_rules(lines: &[String]) -> Result<Vec<Rule>> {
+fn parse_rules(lines: &[&str]) -> Result<Vec<Rule>> {
     let mut rules = Vec::new();
 
     for (line_num, line) in lines.iter().enumerate() {
@@ -71,7 +70,7 @@ fn parse_rules(lines: &[String]) -> Result<Vec<Rule>> {
     Ok(rules)
 }
 
-fn parse_updates(lines: &[String]) -> Result<Vec<Vec<i32>>> {
+fn parse_updates(lines: &[&str]) -> Result<Vec<Vec<i32>>> {
     let mut updates = Vec::new();
 
     for (line_num, line) in lines.iter().enumerate() {

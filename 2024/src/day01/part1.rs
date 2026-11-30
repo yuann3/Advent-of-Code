@@ -1,9 +1,8 @@
-use aoc_lib::read_lines;
 use anyhow::{Context, Result};
 use std::iter::zip;
 
-pub fn solve() -> Result<i32> {
-    let input: Vec<String> = read_lines("input/day1.in")?;
+pub fn solve(input: &str) -> Result<i32> {
+    let input: Vec<&str> = input.lines().filter(|l| !l.trim().is_empty()).collect();
 
     let mut left_numbers: Vec<i32> = Vec::new();
     let mut right_numbers: Vec<i32> = Vec::new();
