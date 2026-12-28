@@ -6,11 +6,14 @@ use std::path::Path;
 /// Generates a year's `main`: declares each `dayNN` module and runs
 /// `dayNN::part1` and `dayNN::part2` on `input/dayNN.in`.
 ///
+/// A day listed as `dayNN = lisp` is `src/dayNN.lisp` instead of `src/dayNN.rs`;
+/// see [`crate::lisp`].
+///
 /// `cargo run -p aoc-2026 -- 3` runs day 3; without an argument every day runs.
 #[macro_export]
 macro_rules! main {
-    ($($day:ident),+ $(,)?) => {
-        $(mod $day;)+
+    ($($day:ident $(= $lang:ident)?),+ $(,)?) => {
+        $($crate::day_module!($day $($lang)?);)+
 
         fn main() -> $crate::anyhow::Result<()> {
             let wanted = $crate::runner::day_arg(::std::env::args().nth(1))?;

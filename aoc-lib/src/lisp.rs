@@ -1,32 +1,38 @@
-//! Runs days written in Common Lisp with SBCL. Use it through [`crate::lisp_day!`].
+//! Runs days written in Common Lisp with SBCL: list one as `dayNN = lisp` in
+//! [`crate::main!`] and write it in `src/dayNN.lisp`.
 
 use anyhow::{Context, Result, bail};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// Makes the current `dayNN` module run `<crate>/lisp/dayNN.lisp`: `part1` and
-/// `part2` call that file's `dayNN::part1` and `dayNN::part2` on the input, and
-/// `cargo test` runs its `dayNN::test`. The whole `src/dayNN.rs` is
-/// `aoc_lib::lisp_day!();`.
+/// Declares one day module for [`crate::main!`]: `dayNN` is `mod dayNN;`, and
+/// `dayNN lisp` is a module whose `part1` and `part2` call `src/dayNN.lisp`'s
+/// `dayNN::part1` and `dayNN::part2` on the input, and whose test runs its `dayNN::test`.
+#[doc(hidden)]
 #[macro_export]
-macro_rules! lisp_day {
-    () => {
-        const MODULE: &str = module_path!();
+macro_rules! day_module {
+    ($day:ident) => {
+        mod $day;
+    };
+    ($day:ident lisp) => {
+        mod $day {
+            const MODULE: &str = module_path!();
 
-        pub fn part1(input: &str) -> $crate::anyhow::Result<String> {
-            $crate::lisp::part(env!("CARGO_MANIFEST_DIR"), MODULE, 1, input)
-        }
+            pub fn part1(input: &str) -> $crate::anyhow::Result<String> {
+                $crate::lisp::part(env!("CARGO_MANIFEST_DIR"), MODULE, 1, input)
+            }
 
-        pub fn part2(input: &str) -> $crate::anyhow::Result<String> {
-            $crate::lisp::part(env!("CARGO_MANIFEST_DIR"), MODULE, 2, input)
-        }
+            pub fn part2(input: &str) -> $crate::anyhow::Result<String> {
+                $crate::lisp::part(env!("CARGO_MANIFEST_DIR"), MODULE, 2, input)
+            }
 
-        #[cfg(test)]
-        mod tests {
-            #[test]
-            fn lisp_example() -> $crate::anyhow::Result<()> {
-                $crate::lisp::test(env!("CARGO_MANIFEST_DIR"), super::MODULE)
+            #[cfg(test)]
+            mod tests {
+                #[test]
+                fn lisp_example() -> $crate::anyhow::Result<()> {
+                    $crate::lisp::test(env!("CARGO_MANIFEST_DIR"), super::MODULE)
+                }
             }
         }
     };
@@ -69,11 +75,11 @@ const QUIT_ON_ERROR: &str = "(setf sb-ext:*invoke-debugger-hook*
      (finish-output *error-output*)
      (sb-ext:exit :code 1 :abort t)))";
 
-/// Loads `lisp/<day>.lisp` with `:aoc-cargo` in `*features*`, so the file can skip
+/// Loads `src/<day>.lisp` with `:aoc-cargo` in `*features*`, so the file can skip
 /// work meant for the REPL (`#-aoc-cargo (main)`), then evaluates `form`.
 /// Returns stdout; passes stderr on, or puts it in the error when SBCL fails.
 fn sbcl(crate_dir: &str, day: &str, form: &str, stdin: &str) -> Result<String> {
-    let file = Path::new(crate_dir).join(format!("lisp/{day}.lisp"));
+    let file = Path::new(crate_dir).join(format!("src/{day}.lisp"));
     if !file.exists() {
         bail!("{} does not exist; run ./new-day", file.display());
     }
