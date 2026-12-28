@@ -45,6 +45,70 @@ if [[ ! -f $input ]]; then
 fi
 
 src=$year/src/day$dd.rs
+# A year with a lisp/ folder is solved in Common Lisp: the day is lisp/dayNN.lisp,
+# and src/dayNN.rs only holds aoc_lib::lisp_day!(), which runs it with SBCL.
+lisp=$year/lisp/day$dd.lisp
+solve=$src
+[[ -d $year/lisp ]] && solve=$lisp
+
+write_lisp_starter() {
+    local title="Day $day"
+    [[ -f $puzzle ]] && title=$(sed -n 's/^\\*--- \(.*\) ---$/\1/p' "$puzzle" | head -1)
+    local text=${example//\\/\\\\}
+    text=${text//\"/\\\"}
+    cat >"$lisp" <<EOF
+;;;; $title
+;;;;
+;;;; Run:   cargo run -p aoc-$year --release -- $day
+;;;; Test:  cargo test -p aoc-$year day$dd
+;;;; Emacs: SPC m k (Sly) compiles, loads, and prints both answers;
+;;;;        (day$dd::test) at the REPL checks the example.
+
+(defpackage :day$dd
+  (:use :cl)
+  (:export :part1 :part2 :main))
+
+(in-package :day$dd)
+
+;; Read-time path of this file, so the input is found no matter where
+;; SBCL was started or where Sly puts the compiled fasl.
+(defparameter *input-path*
+  (merge-pathnames "../input/day$dd.in" #.(or *compile-file-truename* *load-truename*)))
+
+(defparameter *example* "$text")
+
+(defun parse (input)
+  (with-input-from-string (s input)
+    (loop for line = (read-line s nil) while line collect line)))
+
+(defun part1 (input)
+  (let ((lines (parse input)))
+    (length lines)))
+
+(defun part2 (input)
+  (let ((lines (parse input)))
+    (length lines)))
+
+;; Replace :todo with the example's answer from the puzzle.
+(defun test ()
+  (assert (equal (part1 *example*) :todo))
+  ;; (assert (equal (part2 *example*) :todo))
+  :ok)
+
+(defun read-file (path)
+  (with-open-file (s path)
+    (let ((text (make-string (file-length s))))
+      (subseq text 0 (read-sequence text s)))))
+
+(defun main ()
+  (let ((input (read-file *input-path*)))
+    (format t "Part 1: ~a~%Part 2: ~a~%" (part1 input) (part2 input))))
+
+;; Loading the file in Sly prints the answers; cargo loads it without this.
+#-aoc-cargo (main)
+EOF
+}
+
 if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
     # The puzzle's first code block, without trailing blank lines, is almost always the example.
     example=""
@@ -53,7 +117,11 @@ if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
             n == 1 { if ($0 == "") blank++; else { for (; blank > 0; blank--) print ""; print } }' "$puzzle")
         [[ -n $example ]] && example+=$'\n'
     fi
-    {
+    if [[ -d $year/lisp ]]; then
+        [[ -e $lisp ]] || write_lisp_starter
+        echo 'aoc_lib::lisp_day!();' >"$src"
+    fi
+    [[ -d $year/lisp ]] || {
         cat <<'EOF'
 use aoc_lib::prelude::*;
 
@@ -96,12 +164,12 @@ EOF
     # Register the day as the last entry of the aoc_lib::main! list.
     awk -v day="    day$dd," '/^\);/ { print day } { print }' "$year/src/main.rs" >"$year/src/main.rs.tmp"
     mv "$year/src/main.rs.tmp" "$year/src/main.rs"
-    echo "Created $src"
+    echo "Created $solve"
 fi
 
 cat <<EOF
 
-Solve:  $src
+Solve:  $solve
 Test:   cargo test -p aoc-$year day$dd
 Run:    cargo run -p aoc-$year --release -- $day
 EOF
