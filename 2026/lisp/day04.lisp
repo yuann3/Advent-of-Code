@@ -1,7 +1,8 @@
 ;;;; Day 4: Perilous Pier
 ;;;;
-;;;; Shell: sbcl --script 2026/lisp/day04.lisp
-;;;; Emacs: C-c C-k in this buffer (Sly) compiles, loads, and prints both answers.
+;;;; Run:   cargo run -p aoc-2026 --release -- 4
+;;;; Test:  cargo test -p aoc-2026 day04
+;;;; Emacs: SPC m k (Sly) compiles, loads, and prints both answers;
 ;;;;        (day04::test) at the REPL checks the example.
 
 (defpackage :day04
@@ -36,7 +37,8 @@ o??v???y
     (length lines)))
 
 (defun test ()
-  (assert (= (part1 *example*) 16))
+  (assert (equal (part1 *example*) 16))
+  ;; (assert (equal (part2 *example*) :todo))
   :ok)
 
 (defun read-file (path)
@@ -48,4 +50,5 @@ o??v???y
   (let ((input (read-file *input-path*)))
     (format t "Part 1: ~a~%Part 2: ~a~%" (part1 input) (part2 input))))
 
-(main)
+;; Loading the file in Sly prints the answers; cargo loads it without this.
+#-aoc-cargo (main)
