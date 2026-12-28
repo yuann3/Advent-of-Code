@@ -3,6 +3,7 @@
 pub use anyhow;
 
 pub mod grid;
+pub mod lisp;
 pub mod math;
 pub mod parse;
 pub mod pathfinding;
