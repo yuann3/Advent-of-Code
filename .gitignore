@@ -4,3 +4,6 @@
 # Advent of Code asks people not to publish their puzzle inputs or text.
 /*/input/
 /*/puzzles/
+
+# Compiled Common Lisp, written next to each .lisp by Sly.
+*.fasl
