@@ -35,11 +35,6 @@ bfs(start, |&p| grid.neighbors4(p).filter(|&n| grid[n] != '#').collect::<Vec<_>>
 
 ## Common Lisp
 
-Some 2026 days also have a Lisp version in `2026/lisp/dayNN.lisp`, reading the same `2026/input/dayNN.in`. Cargo ignores the folder.
+From day 4, 2026 is solved in Common Lisp (`brew install sbcl`). A year with a `lisp/` folder is a Lisp year: there `./new-day` writes the starter to `2026/lisp/dayNN.lisp`, with the example in `*example*`, and `2026/src/dayNN.rs` holds only `aoc_lib::lisp_day!();`. The cargo commands above work unchanged: `cargo run` loads the file in SBCL and prints what `dayNN::part1` and `dayNN::part2` return, and `cargo test` runs `dayNN::test`. Replace its `:todo` with the example's answer. Anything a part prints goes to stderr, so debug output never mixes into the answer.
 
-```sh
-brew install sbcl
-sbcl --script 2026/lisp/day04.lisp    # prints both answers
-```
-
-In Emacs with Sly, `C-c C-k` in the file compiles, loads and prints both answers; `(day04::test)` at the REPL checks the example.
+In Emacs with Sly, `SPC m k` in the file compiles and loads it, then prints both answers; `(day04::test)` at the REPL checks the example. Cargo loads the file with `:aoc-cargo` in `*features*`, so the `#-aoc-cargo (main)` at its end only runs in Sly.
