@@ -45,11 +45,15 @@ if [[ ! -f $input ]]; then
 fi
 
 src=$year/src/day$dd.rs
-# A year with a lisp/ folder is solved in Common Lisp: the day is lisp/dayNN.lisp,
-# and src/dayNN.rs only holds aoc_lib::lisp_day!(), which runs it with SBCL.
-lisp=$year/lisp/day$dd.lisp
+# A year whose src/ already has a .lisp day is solved in Common Lisp: the new day
+# is src/dayNN.lisp, listed in main.rs as `dayNN = lisp`, and runs with SBCL.
+lisp=$year/src/day$dd.lisp
 solve=$src
-[[ -d $year/lisp ]] && solve=$lisp
+entry="day$dd"
+if compgen -G "$year/src/*.lisp" >/dev/null; then
+    solve=$lisp
+    entry="day$dd = lisp"
+fi
 
 write_lisp_starter() {
     local title="Day $day"
@@ -109,7 +113,7 @@ write_lisp_starter() {
 EOF
 }
 
-if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
+if [[ ! -e $src && ! -e $lisp && ! -d $year/src/day$dd ]]; then
     # The puzzle's first code block, without trailing blank lines, is almost always the example.
     example=""
     if [[ -f $puzzle ]]; then
@@ -117,11 +121,8 @@ if [[ ! -e $src && ! -d $year/src/day$dd ]]; then
             n == 1 { if ($0 == "") blank++; else { for (; blank > 0; blank--) print ""; print } }' "$puzzle")
         [[ -n $example ]] && example+=$'\n'
     fi
-    if [[ -d $year/lisp ]]; then
-        [[ -e $lisp ]] || write_lisp_starter
-        echo 'aoc_lib::lisp_day!();' >"$src"
-    fi
-    [[ -d $year/lisp ]] || {
+    [[ $solve == "$lisp" ]] && write_lisp_starter
+    [[ $solve == "$lisp" ]] || {
         cat <<'EOF'
 use aoc_lib::prelude::*;
 
@@ -162,7 +163,7 @@ EOF
 EOF
     } >"$src"
     # Register the day as the last entry of the aoc_lib::main! list.
-    awk -v day="    day$dd," '/^\);/ { print day } { print }' "$year/src/main.rs" >"$year/src/main.rs.tmp"
+    awk -v day="    $entry," '/^\);/ { print day } { print }' "$year/src/main.rs" >"$year/src/main.rs.tmp"
     mv "$year/src/main.rs.tmp" "$year/src/main.rs"
     echo "Created $solve"
 fi
