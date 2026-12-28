@@ -32,3 +32,14 @@ bfs(start, |&p| grid.neighbors4(p).filter(|&n| grid[n] != '#').collect::<Vec<_>>
 - `pathfinding`: `bfs`, `bfs_all_reachable`, `dijkstra`, `astar`, `dfs_visit_all`
 - `math`: `gcd`, `lcm`, `mod_pow`, `mod_inv`, primes, `binomial`
 - `runner`: the `aoc_lib::main!` macro behind each year's `main.rs`
+
+## Common Lisp
+
+Some 2026 days also have a Lisp version in `2026/lisp/dayNN.lisp`, reading the same `2026/input/dayNN.in`. Cargo ignores the folder.
+
+```sh
+brew install sbcl
+sbcl --script 2026/lisp/day04.lisp    # prints both answers
+```
+
+In Emacs with Sly, `C-c C-k` in the file compiles, loads and prints both answers; `(day04::test)` at the REPL checks the example.
